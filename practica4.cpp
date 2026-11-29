@@ -9,6 +9,7 @@
  */
 
 // Comando detallado de compilación en Windows11: g++ .\fecha.cpp .\anuncio.cpp .\coleccionITF.hpp .\Principal.cpp -Wall -Wextra -std=c++11 -o Principal
+// Comando de compilacion UNIX(tambien funciona en windows): g++ fecha.cpp anuncio.cpp coleccionITF.hpp Principal.cpp -std=c++11 -o Principal
 
 #include <iostream>
 #include <fstream>
@@ -30,6 +31,18 @@ string tema(const Anuncio& a){
 
 Fecha fecha(const Anuncio& a){
     return suPublicacion(a);
+}
+
+// Función auxiliar para el "pintado" de la estructra de la instrucción LT
+string mostrarAnuncio(const Anuncio &e)
+{
+    string resultado = "";
+
+    resultado += "[ " + suIdentificador(e) + " -de-> " + suCategoria(e) +
+                 " ;;; " + suTitulo(e) + " ] (" + formatearFecha(suPublicacion(e)) +        
+                 ") --- " + suDescripcion(e) + " --- (" + formatearFecha(suFinalizacion(e)) + ")";
+
+    return resultado;
 }
 
 // Cabeceras funciones auxiliares para las instrucciones
@@ -71,10 +84,11 @@ int main() {
     ColeccionITF<Anuncio> coleccionAnuncios;
     crear(coleccionAnuncios);
 
-    string instruccionActual;
-/*
-    while(getline(lectorFichero, instruccionActual)) 
+    string instruccionActual, descartar;
+
+    while( lectorFichero >> instruccionActual )
     {
+        getline(lectorFichero, descartar);  //quitamos los posibles espacios y el \n
         if (instruccionActual == "A") {
 
             instrA(lectorFichero, escritorFichero, coleccionAnuncios);
@@ -121,51 +135,7 @@ int main() {
 
         }
     }
-*/
 
-    while(getline(lectorFichero, instruccionActual)) 
-    {   //instrucciones A C O E EC B BC P LO LC LT
-        instruccionActual = instruccionActual + "X";    //nos aseguramos que el string tenga al menos 2 de largo para poder comprobar la 2a posicion
-        if(instruccionActual[0] == 'A'){
-            instrA(lectorFichero, escritorFichero, coleccionAnuncios);
-
-        }else if(instruccionActual[0] == 'C'){
-            instrC(lectorFichero, escritorFichero, coleccionAnuncios);
-
-        }else if(instruccionActual[0] == 'O'){
-            instrO(lectorFichero, escritorFichero, coleccionAnuncios);
-
-        }else if(instruccionActual[0] == 'E'){   //E o EC
-            if(instruccionActual[1] == 'C'){
-                instrEC(lectorFichero, escritorFichero, coleccionAnuncios); //si es "EC"
-
-            }else{
-                instrE(lectorFichero, escritorFichero, coleccionAnuncios);  //si no, es "E " -> E
-            }
-
-        }else if(instruccionActual[0] == 'B'){   //B o BC
-            if(instruccionActual[1] == 'C'){
-                instrBC(lectorFichero, escritorFichero, coleccionAnuncios); //si es "BC"
-
-            }else{
-                instrB(lectorFichero, escritorFichero, coleccionAnuncios);  //si no, es "B " -> B
-            }
-
-        }else if(instruccionActual[0] == 'P'){
-            instrP(lectorFichero, escritorFichero, coleccionAnuncios);
-
-        }else if(instruccionActual[0] == 'L'){   //LO LC o LT
-            if(instruccionActual[1] == 'O'){
-                instrLO(lectorFichero, escritorFichero, coleccionAnuncios); //si es "LO"
-
-            }else if(instruccionActual[1] == 'C'){
-                instrLC(lectorFichero, escritorFichero, coleccionAnuncios); //si es "LC"
-
-            }else if(instruccionActual[1] == 'T'){
-                instrLT(escritorFichero, coleccionAnuncios); //si es "LT"
-            }
-        }
-    }
 
 
     lectorFichero.close();

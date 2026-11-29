@@ -2,7 +2,7 @@
 /*
 
 # 2. Permitir explícitamente las carpetas de ejemplos y tests para que Git pueda entrar en ellas
-!/tests/
+!/tests/*.cpp
 !/Ejemplos Entrada - Salida correctos/
 
 # 3. Permitir los archivos específicos dentro de esa carpeta de ejemplos
@@ -18,3 +18,4 @@ entrada.txt
 salida.txt
 
 !.gitignore
+tests/test_abel_abb.cpp

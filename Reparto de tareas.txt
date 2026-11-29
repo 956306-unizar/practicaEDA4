@@ -8,21 +8,23 @@ ACTUALIZAR OPERACIONES PARA USO DE ARBOLES BINARIOS DE BÚSQUEDA
 
 ----ABEL: 
 
-    [X] Función obtenerITF      -test[ ]
-    [?] Función zanjarTema      -test[ ]
-    [ ] Función iniciarIterador -test[ ]
-    [X] Función esVacía?        -test[ ]
-    [X] Función obsoletos       -test[ ]
+    [X] Función obtenerITF      -test[X]
+    [X] Función zanjarTema      -test[X]
+    [X] Función iniciarIterador -test[X]
+    [X] Función esVacía?        -test[X]
+    [X] Función obsoletos       -test[X]
     
-    [ ] Completar documentación [interfaz-implementación]
-        [ - ] Función obtenerITF
-        [ - ] Función zanjarTema
-        [ - ] Función iniciarIterador
-        [ - ] Función esVacía?
-        [ - ] Función obsoletos
+    [X] Completar documentación [interfaz-implementación]
+        [X-X] Función obtenerITF
+        [X-X] Función zanjarTema
+        [X-X] Función iniciarIterador
+        [X-X] Función esVacía?
+        [X-X] Función obsoletos
 
-    [ ] Completar documentación de las AUXILIARES [implementación]
-        ...
+    [X] Completar documentación de las AUXILIARES [implementación]
+        [X] Función obtenerITFRec
+        [X] Función obsoletosRecPostOrden
+        [X] Función zanjarTemaRec
 
 ----DAVID:
 
@@ -76,3 +78,4 @@ Leyenda: [X] Hecho | [R] En revision | [ ] Pendiente / En proceso | [?] En esper
 OTROS PUNTOS
 ----------------------------------------------------------------------
     [ ] Revisar todos los comentarios
+    [ ] Borrar todas las funciones comentadas de la práctica 3

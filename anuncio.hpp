@@ -51,7 +51,6 @@ struct Anuncio
     friend Fecha suFinalizacion(const Anuncio &e);
 
     friend string formatearFecha(const Fecha &f);
-    //friend string mostrarAnuncio(const Anuncio &e);
 
     private:
         string ID;

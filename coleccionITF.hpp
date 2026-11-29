@@ -76,8 +76,10 @@ template<typename T> bool esta(const string &ident, const ColeccionITF<T> &c);
 
 
 /*
-    Si en c hay algún ítem con identificador igual a ident, devuelve dicho ítem.
-    PARCIAL: operación no definida si en c no hay ningún ítem con identificador igual a ident.
+    Devuelve el item con el identificador igual a ident dentro de la colecciónITF c.
+
+    CUIDADO!! La función asume que el item con identificador igual a ident existe dentro de 
+    la colecciónITF, por lo que solo podrá llamarse a esta función cuando tal requisito se cumpla.
 */
 template<typename T> T obtenerITF(const string &ident, const ColeccionITF<T> &c);
 
@@ -109,14 +111,14 @@ template<typename T> string delTema(const string &t, const string &separador, co
 
 
 /*
-    Devuelve una colección igual a la resultante de eliminar de c todos los ítems i cuyo tema es igual a t.
+    Elimina todos los items de c que tengan como categoría a t
 */
 template<typename T> void zanjarTema(const string &t, ColeccionITF<T> &c);
 
 
 
 /*
-    Devuelve verdad si y sólo si c no contiene ningún ítem.
+    Devuelve verdad si y sólo si c no está completamente vacía.
 */
 template<typename T> bool esVacia(const ColeccionITF<T> &c);
 
@@ -159,14 +161,20 @@ template<typename T> bool siguienteYavanza(ColeccionITF<T> &c, T &e);
 // FIN INTERFAZ ==============================================================================================================
 
 //PREDECLARACIÓN FUNCIONES AUXILIARES
+template<typename T> void anadirRec(typename ColeccionITF<T>::Nodo* &raiz, const T &item, bool &anadido);
+
 template<typename T> void borrarRec(const string &ident, typename ColeccionITF<T>::Nodo* &raiz, bool &borrado);
 template<typename T> void borrarMax(typename ColeccionITF<T>::Nodo* &raiz, T &dato);
 
-template<typename T> void anadirRec(typename ColeccionITF<T>::Nodo* &raiz, const T &item, bool &anadido);
+template<typename T> T obtenerITFRec(const string &ident, const typename ColeccionITF<T>::abb &raiz);
 
-template<typename T> void purgarPostOren(const Fecha &fLim, ColeccionITF<T> &c, typename ColeccionITF<T>::Nodo* &raiz);
+template<typename T> void obsoletosRecPostOrden(const Fecha &f, string &ids, const string &separador, const typename ColeccionITF<T>::abb &raiz);
+
+template<typename T> void purgarPostOrden(const Fecha &fLim, ColeccionITF<T> &c, typename ColeccionITF<T>::Nodo* &raiz);
 
 template<typename T> void existeTemaPreOren(const string &t, const typename ColeccionITF<T>::Nodo* raiz, bool &encontrado);
+
+template<typename T> void zanjarTemaRec(const string &t, typename ColeccionITF<T>::abb &raiz, int &numElementos);
 
 // DECLARACION DEL TIPO GENERICO coleccionITF
 template<typename T> struct ColeccionITF{
@@ -218,11 +226,15 @@ template<typename T> struct ColeccionITF{
 
 
         //FRIEND FUNCIONES AUXILIARES
+        friend void anadirRec<T>(typename ColeccionITF<T>::Nodo* &raiz, const T &item, bool &anadido);
         friend void borrarRec<T>(const string &ident, typename ColeccionITF<T>::Nodo* &raiz, bool &borrado);
         friend void borrarMax<T>(typename ColeccionITF<T>::Nodo* &raiz, T &dato);
-        friend void anadirRec<T>(typename ColeccionITF<T>::Nodo* &raiz, const T &item, bool &anadido);
-        friend void purgarPostOren<T>(const Fecha &fLim, ColeccionITF<T> &c, typename ColeccionITF<T>::Nodo* &raiz);
+        friend T obtenerITFRec<T>(const string &ident, const typename ColeccionITF<T>::abb &raiz);
+        friend void obsoletosRecPostOrden<T>(const Fecha &f, string &ids, const string &separador, const typename ColeccionITF<T>::abb &raiz);
+        friend void purgarPostOrden<T>(const Fecha &fLim, ColeccionITF<T> &c, typename ColeccionITF<T>::Nodo* &raiz);
         friend void existeTemaPreOren<T>(const string &t, const typename ColeccionITF<T>::Nodo* raiz, bool &encontrado);
+        friend void zanjarTemaRec<T>(const string &t, typename ColeccionITF<T>::abb &raiz, int &numElementos);
+
 };
 
 
@@ -457,40 +469,25 @@ bool esta(const string &ident, const ColeccionITF<T> &c) {
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
     Devuelve el elemento de tipo T con el id especificado en el parámetro ident que se encuentra en la colección.
+    Para ello, esta función llama a una función auxiliar recursiva que trabaja con los subarboles de c y no con la colecciónITF entera.
+
     Como precondición el elemento de tipo T DEBERÁ existir y estar dentro de la colección, ya que la función
     recorre toda la colección, asumiendo que esto es así, hasta hallar el elemento.
 */
 template<typename T>
 T obtenerITF(const string &ident, const ColeccionITF<T> &c) {
 
-    return obtenerITFRec(ident, c.raiz);
-
-    /*
-    typename ColeccionITF<T>::Nodo* pAux = c.primero;
-
-    bool encontrado = false;
-
-    while(!encontrado) {
-
-        if(identificador(pAux->dato) == ident) {
-
-            encontrado = true;
-
-        } else {
-
-            pAux = pAux->sig;
-
-        }
-
-    }
-
-    T itfObtenido = pAux->dato;
-
-    return itfObtenido;
-    */
+    return obtenerITFRec<T>(ident, c.raiz);
     
 }
 
+
+/*
+    Devuelve el ITF con id igual a ident dentro del arbol binario de búsqueda 'raiz'
+
+    Como precondición el elemento de tipo T DEBERÁ existir y estar dentro del abb, ya que la función
+    recorre todo el abb, asumiendo que esto es así, hasta hallar el elemento.
+*/
 template<typename T>
 T obtenerITFRec(const string &ident, const typename ColeccionITF<T>::abb &raiz) {
 
@@ -503,11 +500,11 @@ T obtenerITFRec(const string &ident, const typename ColeccionITF<T>::abb &raiz) 
 
     } else if(ident < idElementoActual) {
 
-        return obtenerITFRec(ident, raiz->izq);
+        return obtenerITFRec<T>(ident, raiz->izq);
 
     } else { // ident > idElementoActual
 
-        return obtenerITFRec(ident, raiz->der);
+        return obtenerITFRec<T>(ident, raiz->der);
 
     }
 
@@ -523,42 +520,25 @@ T obtenerITFRec(const string &ident, const typename ColeccionITF<T>::abb &raiz) 
 template<typename T>
 string obsoletos(const Fecha &f, const string &separador, const ColeccionITF<T> &c) {
 
-    return obsoletosRec(const Fecha &f, "", const string &separador, const typename ColeccionITF<T>::abb &raiz);
-
-    /*
     string ids = "";
 
-    if(c.primero != nullptr) {
-
-        typename ColeccionITF<T>::Nodo* pAux = c.primero;
-
-        while(pAux != nullptr) {
-
-            if(anterior(fecha(pAux->dato), f)) {
-
-                if(ids != "") {
-
-                    ids += separador;
-
-                }
-
-                ids += identificador(pAux->dato);
-            }
-            
-            pAux = pAux->sig;
-        }
-
-    }
+    obsoletosRecPostOrden<T>(f, ids, separador, c.raiz);
 
     return ids;
-    */
 
 }
 
-// Esta función recursiva hace un recorrido pre-orden
-obsoletosRec(const Fecha &f, string &ids, const string &separador, const typename ColeccionITF<T>::abb &raiz) {
+/*---------------------------------------------------------------------------------------------------------------------------------------------------
+    Actualiza 'ids' con los ids de los items cuya fecha sea anterior a f, separándolos con 'separador',
+    recorriendo el abb 'raiz' en post-orden.
+*/
+template<typename T>
+void obsoletosRecPostOrden(const Fecha &f, string &ids, const string &separador, const typename ColeccionITF<T>::abb &raiz) {
 
     if(raiz != nullptr) {
+
+        obsoletosRecPostOrden<T>(f, ids, separador, raiz->izq);
+        obsoletosRecPostOrden<T>(f, ids, separador, raiz->der);
 
         if(anterior(fecha(raiz->dato), f)) {
 
@@ -572,12 +552,7 @@ obsoletosRec(const Fecha &f, string &ids, const string &separador, const typenam
 
         }
 
-        obsoletosRec(f, ids, separador, raiz->izq);
-        obsoletosRec(f, ids, separador, raiz->der);
-
     }
-
-    return ids;
 
 }
  
@@ -588,7 +563,7 @@ obsoletosRec(const Fecha &f, string &ids, const string &separador, const typenam
 template<typename T>
 void purgar(const Fecha &f, ColeccionITF<T> &c) {
     //Recorrido COMPLETO ya que están ordenados por id, no fecha y hay que encontrar todos
-    purgarPostOren<T>(f, c, c.raiz);
+    purgarPostOrden<T>(f, c, c.raiz);
 }
 
 
@@ -596,16 +571,16 @@ void purgar(const Fecha &f, ColeccionITF<T> &c) {
     Función auxiliar recursiva de purgar. Recorre en postorden el abb raiz y borra aquellos nodos cuya fecha del dato sea anterior a fLim
 */
 template<typename T>
-void purgarPostOren(const Fecha &fLim, ColeccionITF<T> &c, typename ColeccionITF<T>::Nodo* &raiz){
+void purgarPostOrden(const Fecha &fLim, ColeccionITF<T> &c, typename ColeccionITF<T>::Nodo* &raiz){
     //postorden{   if(dato.fecha < fechaLim){ borrar(dato) }  }
     
     if(raiz != nullptr){    //CASO BASE - nodo vacío - parar
         // CASO RECURSIVO -- recorrido en POSTorden - 1)HijoIzq, 2)HijoDcho,  3)Raiz - RAIZ EL ÚLTIMO, por si hay que borrarla
         
         //HijoIzq
-        purgarPostOren<T>(fLim, c, raiz->izq);
+        purgarPostOrden<T>(fLim, c, raiz->izq);
         //HijoDcho
-        purgarPostOren<T>(fLim, c, raiz->der);
+        purgarPostOrden<T>(fLim, c, raiz->der);
         //Raiz
         if( anterior(fecha(raiz->dato), fLim) ){ //si la fecha del nodo actual es anterior a la de Límite -> borrar
             bool borrado = false;
@@ -695,89 +670,60 @@ string delTema(const string &t, const string &separador, const ColeccionITF<T> &
 
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
-    Devuelve una colección igual a la resultante de eliminar de c todos los ítems i cuyo tema es igual a t.
+    Elimina de c todos los ítems i cuyo tema es igual a t. A su vez actualiza el contador de elementos.
 */
 template<typename T>
 void zanjarTema(const string &t, ColeccionITF<T> &c) {
 
-    zanjarTemaRec(const string &t, const typename ColeccionITF<T>::abb &raiz);
+    zanjarTemaRec<T>(t, c.raiz, c.nElem);
 
-    /*
-    if(c.primero != nullptr) {
+}
 
-        typename ColeccionITF<T>::Nodo* pAnt = nullptr;
-        typename ColeccionITF<T>::Nodo* pAux = c.primero;
+/*---------------------------------------------------------------------------------------------------------------------------------------------------
+    Elimina del abb 'raiz' los items que tengan como categoría a 't'.
+    Cada vez que un elemento es eliminado se resta uno del contador 'numElementos'.
+*/
+template<typename T>
+void zanjarTemaRec(const string &t, typename ColeccionITF<T>::abb &raiz, int &numElementos) {
 
-        typename ColeccionITF<T>::Nodo* pDeleter;
+    if(raiz != nullptr) {
 
-        while(pAux != nullptr) {
+        // Primero procesamos los hijos antes de determinar si el padre debe ser borrado
+        zanjarTemaRec<T>(t, raiz->izq, numElementos);
+        zanjarTemaRec<T>(t, raiz->der, numElementos);
 
-            if(tema(pAux->dato) == t) {
+        // Después de comprobar los hijos, se comprueba al padre
+        if(tema(raiz->dato) == t) {
 
-                if(pAux == c.primero) {
+            bool borrado = false;
+            borrarRec<T>(identificador(raiz->dato), raiz, borrado);
 
-                    c.primero = c.primero->sig;
+            if(borrado) {
 
-                } else {
-
-                    pAnt->sig = pAux->sig;
-
-                }
-
-                pDeleter = pAux;
-                pAux = pAux->sig;
-
-                if(c.iter == pDeleter) {
-
-                    c.iter = pAux;
-
-                }
-
-                delete(pDeleter);
-                c.nElem--;
+                numElementos--;
 
             } else {
 
-                pAnt = pAux;
-                pAux = pAux->sig;
+                cerr << "Error al eliminar el ITF" << endl;
 
             }
 
         }
 
     }
-    */
 
-}
-
-zanjarTemaRec(const string &t, const typename ColeccionITF<T>::abb &raiz) {
-
-    if(raiz != nullptr) {
-
-        if(tema(raiz->dato) == t) {
-
-            #warning Falta implementar el borrar el elemento dentro de zanjarTemaRec
-            // Borrar el elemento
-
-        }
-
-        zanjarTemaRec(t, raiz->izq);
-        zanjarTemaRec(t, raiz->der);
-
-    }
 
 }
 
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
-    Devuelve verdad si y sólo si c no contiene ningún ítem.
+    Comprueba que la raiz del abb esté apuntando a 'nullptr'.
+    Si lo está devolverá verdad, ya que significará que está vacía.
 */
 template<typename T>
 bool esVacia(const ColeccionITF<T> &c) {
 
     return c.raiz == nullptr;
-
-    //return c.nElem == 0;
 
 }
 
@@ -803,11 +749,21 @@ int tamano(const ColeccionITF<T> &c) {
     haber visitado ningún ítem).
 */
 template<typename T>
-void iniciarIterador(ColeccionITF<T> &c){
+void iniciarIterador(ColeccionITF<T> &c) {
 
-    //c.iter = c.primero;
+    liberar(c.iter);
+
+    typename ColeccionITF<T>::abb raizAux = c.raiz;
+
+    while(raizAux != nullptr) {
+
+        apilar(c.iter, raizAux);
+
+        raizAux = raizAux->izq;
+
+    }
+
 }
-
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
     Devuelve verdad si queda algún ítem por visitar con el iterador de la colección c (si el iterador no está apuntando a NIL),
