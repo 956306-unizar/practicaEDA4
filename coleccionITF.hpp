@@ -423,6 +423,9 @@ bool esta(const string &ident, const ColeccionITF<T> &c) {
 */
 template<typename T>
 T obtenerITF(const string &ident, const ColeccionITF<T> &c) {
+
+    return obtenerITFRec(ident, c.raiz);
+
     /*
     typename ColeccionITF<T>::Nodo* pAux = c.primero;
 
@@ -449,6 +452,28 @@ T obtenerITF(const string &ident, const ColeccionITF<T> &c) {
     
 }
 
+template<typename T>
+T obtenerITFRec(const string &ident, const typename ColeccionITF<T>::abb &raiz) {
+
+    string idElementoActual = identificador(raiz->dato);
+
+    // CASO BASE
+    if(idElementoActual == ident) {
+
+        return raiz->dato;
+
+    } else if(ident < idElementoActual) {
+
+        return obtenerITFRec(ident, raiz->izq);
+
+    } else { // ident > idElementoActual
+
+        return obtenerITFRec(ident, raiz->der);
+
+    }
+
+}
+
 
 /*
     Devuelve la cadena resultante de concatenar los identificadores de todos los ítems que hay en c
@@ -458,6 +483,9 @@ T obtenerITF(const string &ident, const ColeccionITF<T> &c) {
 */
 template<typename T>
 string obsoletos(const Fecha &f, const string &separador, const ColeccionITF<T> &c) {
+
+    return obsoletosRec(const Fecha &f, "", const string &separador, const typename ColeccionITF<T>::abb &raiz);
+
     /*
     string ids = "";
 
@@ -485,6 +513,32 @@ string obsoletos(const Fecha &f, const string &separador, const ColeccionITF<T> 
 
     return ids;
     */
+
+}
+
+// Esta función recursiva hace un recorrido pre-orden
+obsoletosRec(const Fecha &f, string &ids, const string &separador, const typename ColeccionITF<T>::abb &raiz) {
+
+    if(raiz != nullptr) {
+
+        if(anterior(fecha(raiz->dato), f)) {
+
+            if(ids != "") {
+
+                ids += separador;
+
+            }
+
+            ids += identificador(raiz->dato);
+
+        }
+
+        obsoletosRec(f, ids, separador, raiz->izq);
+        obsoletosRec(f, ids, separador, raiz->der);
+
+    }
+
+    return ids;
 
 }
  
@@ -616,6 +670,9 @@ string delTema(const string &t, const string &separador, const ColeccionITF<T> &
 */
 template<typename T>
 void zanjarTema(const string &t, ColeccionITF<T> &c) {
+
+    zanjarTemaRec(const string &t, const typename ColeccionITF<T>::abb &raiz);
+
     /*
     if(c.primero != nullptr) {
 
@@ -664,6 +721,23 @@ void zanjarTema(const string &t, ColeccionITF<T> &c) {
 
 }
 
+zanjarTemaRec(const string &t, const typename ColeccionITF<T>::abb &raiz) {
+
+    if(raiz != nullptr) {
+
+        if(tema(raiz->dato) == t) {
+
+            #warning Falta implementar el borrar el elemento dentro de zanjarTemaRec
+            // Borrar el elemento
+
+        }
+
+        zanjarTemaRec(t, raiz->izq);
+        zanjarTemaRec(t, raiz->der);
+
+    }
+
+}
 
 
 /*
@@ -671,6 +745,8 @@ void zanjarTema(const string &t, ColeccionITF<T> &c) {
 */
 template<typename T>
 bool esVacia(const ColeccionITF<T> &c) {
+
+    return c.raiz == nullptr;
 
     //return c.nElem == 0;
 

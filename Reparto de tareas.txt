@@ -8,11 +8,11 @@ ACTUALIZAR OPERACIONES PARA USO DE ARBOLES BINARIOS DE BÚSQUEDA
 
     ABEL: 
 
-    [ ] Función obtenerITF
-    [ ] Función zanjarTema
+    [X] Función obtenerITF
+    [?] Función zanjarTema
     [ ] Función iniciarIterador
-    [ ] Función esVacía?
-    [ ] Función obsoletos
+    [X] Función esVacía?
+    [X] Función obsoletos
 
 
     DAVID:
