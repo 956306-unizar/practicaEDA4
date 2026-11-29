@@ -6,14 +6,14 @@
 ACTUALIZAR OPERACIONES PARA USO DE ARBOLES BINARIOS DE BÚSQUEDA
 ----------------------------------------------------------------------
 
-----ABEL: 
+----ABEL:
 
     [X] Función obtenerITF      -test[X]
     [X] Función zanjarTema      -test[X]
     [X] Función iniciarIterador -test[X]
     [X] Función esVacía?        -test[X]
     [X] Función obsoletos       -test[X]
-    
+
     [X] Completar documentación [interfaz-implementación]
         [X-X] Función obtenerITF
         [X-X] Función zanjarTema
@@ -49,13 +49,13 @@ ACTUALIZAR OPERACIONES PARA USO DE ARBOLES BINARIOS DE BÚSQUEDA
         [X] Función existeTemaPreOrden
 
 
-----ARIÁN: 
-    
-    [ ] Función actualizar
-    [ ] Función eRisteSiguiente?
-    [ ] Función delTema
-    [ ] Función está?
-    [ ] Función siguienteYavanza
+----ARIÁN:
+
+    [X] Función actualizar
+    [X] Función eRisteSiguiente?
+    [X] Función delTema
+    [X] Función está?
+    [X] Función siguienteYavanza
 
     [ ] Completar documentación [interfaz-implementación]
         [ - ] Función actualizar
@@ -65,8 +65,10 @@ ACTUALIZAR OPERACIONES PARA USO DE ARBOLES BINARIOS DE BÚSQUEDA
         [ - ] Función siguienteYavanza
 
     [ ] Completar documentación de las AUXILIARES [implementación]
-        ...
-        
+        [X] Función delTemaRec
+
+
+
     [X] Función crear
 
 
