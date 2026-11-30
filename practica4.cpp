@@ -8,13 +8,12 @@
  * =================================
  */
 
-// Comando detallado de compilación en Windows11: g++ .\fecha.cpp .\anuncio.cpp .\coleccionITF.hpp .\Principal.cpp -Wall -Wextra -std=c++11 -o Principal
-// Comando de compilacion UNIX(tambien funciona en windows): g++ fecha.cpp anuncio.cpp coleccionITF.hpp Principal.cpp -std=c++11 -o Principal
+// Comando detallado de compilación en Windows11: g++ .\fecha.cpp .\anuncio.cpp .\coleccionITF.hpp .\practica4.cpp -Wall -Wextra -std=c++11 -o practica4
+// Comando de compilacion UNIX(tambien funciona en windows): g++ fecha.cpp anuncio.cpp coleccionITF.hpp practica4.cpp -std=c++11 -o practica4
 
 #include <iostream>
 #include <fstream>
 #include <iomanip>
-
 #include "fecha.hpp"
 #include "anuncio.hpp"
 #include "coleccionITF.hpp"

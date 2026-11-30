@@ -163,6 +163,7 @@ template<typename T> bool siguienteYavanza(ColeccionITF<T> &c, T &e);
 template<typename T> void anadirRec(typename ColeccionITF<T>::Nodo* &raiz, const T &item, bool &anadido);
 
 template<typename T> void borrarRec(const string &ident, typename ColeccionITF<T>::Nodo* &raiz, bool &borrado);
+template<typename T> void borrarNodo(typename ColeccionITF<T>::Nodo* &raiz, bool &borrado);
 template<typename T> void borrarMax(typename ColeccionITF<T>::Nodo* &raiz, T &dato);
 
 template<typename T> T obtenerITFRec(const string &ident, const typename ColeccionITF<T>::abb &raiz);
@@ -229,6 +230,7 @@ template<typename T> struct ColeccionITF{
         //FRIEND FUNCIONES AUXILIARES
         friend void anadirRec<T>(typename ColeccionITF<T>::Nodo* &raiz, const T &item, bool &anadido);
         friend void borrarRec<T>(const string &ident, typename ColeccionITF<T>::Nodo* &raiz, bool &borrado);
+        friend void borrarNodo<T>(typename ColeccionITF<T>::Nodo* &raiz, bool &borrado);
         friend void borrarMax<T>(typename ColeccionITF<T>::Nodo* &raiz, T &dato);
         friend T obtenerITFRec<T>(const string &ident, const typename ColeccionITF<T>::abb &raiz);
         friend void obsoletosRecPostOrden<T>(const Fecha &f, string &ids, const string &separador, const typename ColeccionITF<T>::abb &raiz);
@@ -367,7 +369,7 @@ void borrar(const string &ident, ColeccionITF<T> &c)
 
 
 /*
-    Función auxiliar recursiva de borrar Y purgarPostOrden. Recorre en preOrden el árbol "raiz" en busca de un nodo con identificador de su dato == ident.
+    Función auxiliar recursiva de borrar. Recorre en preOrden el árbol "raiz" en busca de un nodo con identificador de su dato == ident.
     Si lo encuentra, borra el dato, respetando la definición de abb, y deja de buscar, dejando borrado a true. Si no lo encuentra después
     de recorrer todo el arbol, deja borrado a false;
 */
@@ -414,7 +416,38 @@ void borrarRec(const string &ident, typename ColeccionITF<T>::Nodo* &raiz, bool 
 
 
 /*
-    Función auxiliar recursiva de borrarRec. Raiz será inicialmente el hijo izquierdo del elemento a borrar E, y dato el dato de E.
+    Función auxiliar que permite borrar un nodo de un abb respetando la definición de este en su resultado mediante reorganización de nodos.
+    raiz será el puntero a nodo a borrar, y borrado reflejará el resultado de la operación.
+*/
+template<typename T>
+void borrarNodo(typename ColeccionITF<T>::Nodo* &raiz, bool &borrado){
+    //el comportamiento depende de que hijos tenga o no
+            typename ColeccionITF<T>::abb aux;
+
+            if(raiz->izq == nullptr){   //no tiene hijo izquierdo(hijo dcho unknown)
+                //su hijo derecho será la nueva raiz sin romper la estructura de abb (si es nil también será correcto)
+                aux = raiz;
+                raiz = raiz->der;
+                delete(aux);
+
+
+            }else if(raiz->der == nullptr){ //tiene hijo izquierdo PERO NO DERECHO
+                //su hijo izquierdo será la nueva raiz sin romper la estructura de abb
+                aux = raiz;
+                raiz = raiz->izq;
+                delete(aux);
+
+            }else{  //tiene dos hijos -> la nueva raiz será o el máximo del hijo izquierdo o el mínimo del hijo derecho para respetar el abb
+                //el max del hijo izqdo - su más derecho
+                borrarMax<T>(raiz->izq, raiz->dato);
+            }
+            borrado = true;    //para actualizar nElem en la funcion borrar()
+}
+
+
+/*
+    Función auxiliar recursiva de borrarNodo.
+    Raiz será inicialmente el hijo izquierdo del elemento a borrar E, y dato el dato de E.
     borrarMax encontrará el máximo del subarbol izquierdo de E, intercambiará el dato de E por el máximo del subar. izq. y borrá ese elemento.
 */
 template<typename T>
@@ -582,7 +615,7 @@ void purgar(const Fecha &f, ColeccionITF<T> &c) {
 */
 template<typename T>
 void purgarPostOrden(const Fecha &fLim, ColeccionITF<T> &c, typename ColeccionITF<T>::Nodo* &raiz){
-    //postorden{   if(dato.fecha < fechaLim){ borrar(dato) }  }
+    //recorridoPostorden{   if(dato.fecha < fechaLim){ borrar(dato) }  }
 
     if(raiz != nullptr){    //CASO BASE - nodo vacío - parar
         // CASO RECURSIVO -- recorrido en POSTorden - 1)HijoIzq, 2)HijoDcho,  3)Raiz - RAIZ EL ÚLTIMO, por si hay que borrarla
@@ -594,9 +627,9 @@ void purgarPostOrden(const Fecha &fLim, ColeccionITF<T> &c, typename ColeccionIT
         //Raiz
         if( anterior(fecha(raiz->dato), fLim) ){ //si la fecha del nodo actual es anterior a la de Límite -> borrar
             bool borrado = false;
-            borrarRec<T>( identificador(raiz->dato), raiz, borrado );   //borrarRec porque Borrar recorrería toda c otra vez y solo queremos borrar en raiz
+            borrarNodo<T>(raiz,borrado);
             if(borrado){
-                c.nElem--;
+                c.nElem--;    //keep track del tamaño
             }
         }
     }
@@ -625,7 +658,7 @@ bool existeTema(const string &t, const ColeccionITF<T> &c) {
 */
 template<typename T>
 void existeTemaPreOren(const string &t, const typename ColeccionITF<T>::Nodo* raiz, bool &encontrado){
-    //preorden(mientras !encontrado){   encontrado = ( dato.tema == t )  }
+    //recorridoPreorden(mientras !encontrado){   encontrado = ( dato.tema == t )  }
 
     if( !(raiz == nullptr || encontrado) ){    //CASO BASE - nodo vacío O ya se ha encontrado - parar
         // CASO RECURSIVO -- recorrido en preOrden: 1)Raiz, 2)HijoIzq, 3)HijoDcho
@@ -711,19 +744,12 @@ void zanjarTemaRec(const string &t, typename ColeccionITF<T>::abb &raiz, int &nu
 
         // Después de comprobar los hijos, se comprueba al padre
         if(tema(raiz->dato) == t) {
-
             bool borrado = false;
-            borrarRec<T>(identificador(raiz->dato), raiz, borrado);
-
-            if(borrado) {
-
-                numElementos--;
-
-            } else {
-
-                cerr << "Error al eliminar el ITF" << endl;
-
+            borrarNodo<T>(raiz,borrado);
+            if(borrado){
+                numElementos--;    //keep track del tamaño
             }
+            
 
         }
 
@@ -746,7 +772,7 @@ bool esVacia(const ColeccionITF<T> &c) {
 
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
-    Devuelve el número de ítems que hay en la colección c.
+    Devuelve el número de ítems que hay en la colección c. (nElem)
 */
 template<typename T>
 int tamano(const ColeccionITF<T> &c)
