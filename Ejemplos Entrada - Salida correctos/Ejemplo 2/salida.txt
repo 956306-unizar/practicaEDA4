@@ -37,8 +37,8 @@ NO BORRADO: Z_FAKE
 -----
 DE CATEGORIA: Deportes --- DEP1:::DEP2 --- 
 DE CATEGORIA: Musica ---  --- 
-ANTERIORES A: 2026-03-01 --- DEP1:::ELEC1:::INMO1 --- 
-ANTERIORES A: 2026-05-01 --- DEP1:::DEP2:::ELEC1:::INMO1:::MOTO1 --- 
+ANTERIORES A: 2026-03-01 --- ELEC1:::DEP1:::INMO1 --- 
+ANTERIORES A: 2026-05-01 --- DEP2:::ELEC1:::DEP1:::INMO1:::MOTO1 --- 
 PURGADOS: 2026-03-01
 -----LISTADO: 3
 [ DEP2 -de-> Deportes ;;; Tabla de surf ] (2026-03-15) --- Tabla epoxy 6.0 --- (2026-06-15)

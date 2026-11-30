@@ -26,7 +26,7 @@ NO BORRADO: Z_FAIL
 DE CATEGORIA: Electronica --- PROD1:::PROD2 --- 
 DE CATEGORIA: Hogar ---  --- 
 ANTERIORES A: 2026-02-01 --- PROD1 --- 
-ANTERIORES A: 2026-03-01 --- PROD1:::PROD2 --- 
+ANTERIORES A: 2026-03-01 --- PROD2:::PROD1 --- 
 INTRODUCIDO: CASA1:::Sofá 3 plazas:::Hogar:::Sofá cómodo color gris:::2026-03-20:::2026-07-20
 INTRODUCIDO: CASA2:::Mesa comedor:::Hogar:::Mesa de madera extensible:::2026-03-25:::2026-08-25
 -----LISTADO: 4

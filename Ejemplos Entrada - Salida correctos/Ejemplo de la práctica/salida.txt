@@ -36,7 +36,7 @@ CATEGORIA CONOCIDA: En venta
 -----
 BORRADO: ID30
 DE CATEGORIA: Intercambio ---  --- 
-DE CATEGORIA: En venta --- ID20:::ID40 --- 
+DE CATEGORIA: En venta --- ID40:::ID20 --- 
 DE CATEGORIA: en venta ---  --- 
 -----LISTADO: 3
 [ ID10 -de-> Compra ;;; Maleta cabina ] (2026-09-10) --- Compraria maleta cabina tamaño Ryanair --- (2026-11-20)
