@@ -53,9 +53,8 @@ template<typename T> void anadir(ColeccionITF<T> &c, const T &i);
 
 
 /*
-    Si en c no hay ningún ítem con identificador igual al de i, devuelve una colección igual a c. En
-    caso contrario, devuelve una colección igual a la resultante de sustituir en c el ítem que tenía
-    identificador igual al de i, por el ítem i.
+    Si en c existe algun item con identificador igual al de i, lo sustituye por i.
+    En caso contrario, c no se modifica.
 */
 template<typename T> void actualizar(ColeccionITF<T> &c, const T &i);
 
@@ -118,7 +117,7 @@ template<typename T> void zanjarTema(const string &t, ColeccionITF<T> &c);
 
 
 /*
-    Devuelve verdad si y sólo si c no está completamente vacía.
+    Devuelve verdad si y sólo si c no contiene ningun item.
 */
 template<typename T> bool esVacia(const ColeccionITF<T> &c);
 
@@ -305,10 +304,9 @@ void anadirRec(typename ColeccionITF<T>::Nodo* &raiz, const T &item, bool &anadi
 
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
-    Busca si existe un dato de tipo T, en los nodos que almacena la coleccionITF, que tenga el mismo identificador que el dato de tipo T
-    proporcionado (i). De ser así, el dato que ya se encuentra en la coleccionITF se actualizará con el del parámetro i.
-    Al solo cambiarse el valor de la variable "dato" dentro del nodo que se encuentra en dicha posición, no hará falta hacer más cambios
-    en ninguna otra parte.
+    Busca en el ABB de c un item cuyo identificador coincida con el de i, siguiendo las comparaciones lexicográficas.
+    En caso de que lo encuentre, sustituye el dato almacenado por el nodo i, sin modificar los enlaces del arbol
+    ni el contador nElem. Si no encuentra el identificador, no se realizan modificaciones.
 */
 template<typename T>
 void actualizar(ColeccionITF<T> &c, const T &i)
@@ -438,9 +436,10 @@ void borrarMax(typename ColeccionITF<T>::Nodo* &raiz, T &dato){
 
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
-    Devuelve verdad si y sólo si en c hay algún ítem con identificador igual al parámetro ident.
-    Para ello, recorre toda la colección hasta encontrar el elemento, donde no buscará más y se saldrá,
-    o hasta que llegue al fin de la colección, significando que no encontró el elemento en la colección.
+    Devuelve verdadero si existe en c algun item cuyo identificador coincida con  ident.
+    Para ello, recorre el ABB desde la raiz, desplazandose al hijo izquierdo o derecho según la comparación
+    de identificadores. Si encuentra el item devuelve verdadero. Si llega a un nodo vacío sin encontrarlo, devuelve falso.
+
 */
 template<typename T>
 bool esta(const string &ident, const ColeccionITF<T> &c)
@@ -641,8 +640,10 @@ void existeTemaPreOren(const string &t, const typename ColeccionITF<T>::Nodo* ra
 
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
-    Devuelve la cadena resultante de concatenar los identificadores de todos los ítems que hay en c
-    con tema igual a t, y separados entre sí por la cadena separador.
+    Devuelve la cadena resultante de concatenar los identificadores de todos los ítems cuyo tema sea
+    igual a t, separados entre sí por la cadena separador, siguiendo un recorrido en preorden.
+    Para ello inicializa una cadena vacía y llama a la función auxiliar recursiva delTemaRec, encargada
+    de construir el resultado. Si no existe ningun item con el tema indicado, devuelve una cadena vacía.
 */
 template<typename T>
 string delTema(const string &t, const string &separador, const ColeccionITF<T> &c)
@@ -654,6 +655,13 @@ string delTema(const string &t, const string &separador, const ColeccionITF<T> &
     return res_ids;
 }
 
+
+/*---------------------------------------------------------------------------------------------------------------------------------------------------
+    Función auxiliar recursiva de delTema. Recorre en preorden el ABB cuya raiz recibe como parámetro.
+    Para cada nodo comprueba si su tema coincide con t. Si coincide, concatena su identificador a ids, añadiendo
+    previamente separador cuando la cadena ya contiene algun identificador. La cadena ids se pasa por referencia para
+    acumular el resultado durante las llamadas recursivas. La función no modifica el ABB.
+*/
 template<typename T>
 void delTemaRec(const typename ColeccionITF<T>::Nodo* raiz, const string &t, const string &separador, string &ids)
 {
@@ -774,8 +782,9 @@ void iniciarIterador(ColeccionITF<T> &c) {
 }
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
-    Devuelve verdad si queda algún ítem por visitar con el iterador de la colección c (si el iterador no está apuntando a NIL),
-    devuelve falso si ya se ha visitado el último ítem.
+    Devuelve verdadero si quedan items pendientes de visitar mediante el iterador de colección c.
+    Como el iterador se representa mediante una pila de punteros a nodos del ABB, comprueba si la pila
+    contiene elementos. Si la pila esta vacía devuelve falso, en caso contrario devuelve verdadero.
 */
 template<typename T>
 bool existeSiguiente(const ColeccionITF<T> &c)
@@ -785,8 +794,11 @@ bool existeSiguiente(const ColeccionITF<T> &c)
 
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
-    Si existe un elemento por visitar en c devuelve TRUE, devuelve dicho elemento por e y avanza el iterador.
-    Si no, devuelve falso.
+    Si quedan items pendientes de visitar, devuelve verdadero, proporciona el siguiente item mediante e y avanza el iterador.
+    Para ello obtiene el nodo de la cima de la pila, copia su dato en e y lo desapila. Después recorre el camino izquierdo
+    del subarbol derecho del nodo visitado, apilando los nodos correspondientes.
+    De esta forma los items se visitan en orden lexicografico creciente de identificador. Si no quedan items
+    pendientes, devuelve falso y deja e sin modificar.
 */
 template<typename T>
 bool siguienteYavanza(ColeccionITF<T> &c, T &e)

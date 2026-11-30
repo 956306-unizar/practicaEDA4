@@ -57,14 +57,14 @@ ACTUALIZAR OPERACIONES PARA USO DE ARBOLES BINARIOS DE BÚSQUEDA
     [X] Función está?
     [X] Función siguienteYavanza
 
-    [ ] Completar documentación [interfaz-implementación]
-        [ - ] Función actualizar
-        [ - ] Función eRisteSiguiente?
-        [ - ] Función delTema
-        [ - ] Función está?
-        [ - ] Función siguienteYavanza
+    [X] Completar documentación [interfaz-implementación]
+        [X] Función actualizar
+        [X] Función eRisteSiguiente?
+        [X] Función delTema
+        [X] Función está?
+        [X] Función siguienteYavanza
 
-    [ ] Completar documentación de las AUXILIARES [implementación]
+    [X] Completar documentación de las AUXILIARES [implementación]
         [X] Función delTemaRec
 
 
