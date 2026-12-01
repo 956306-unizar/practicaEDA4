@@ -1,4 +1,8 @@
-﻿#ifndef _FECHA_HPP
+﻿/* 
+  Autores: Profesores de la asignatura de EDA de la Universidad de Zaragoza 
+*/
+
+#ifndef _FECHA_HPP
 #define _FECHA_HPP
 
 // Interfaz del TAD fecha. Pre-declaraciones:

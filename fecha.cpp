@@ -1,15 +1,19 @@
+/* 
+  Autores: Profesores de la asignatura de EDA de la Universidad de Zaragoza 
+*/
+
 #include "fecha.hpp"
    
 // Implementacion de las operaciones del TAD fecha.
 
    // Operaciones auxiliares sobre enteros.
 
-   // Devuelve verdad si y sólo si el año a es bisiesto.
+   // Devuelve verdad si y sï¿½lo si el aï¿½o a es bisiesto.
    bool esBisiesto(int a) {
      return (a % 4 == 0 && !(a % 100 == 0 && a % 400 != 0));
    }
 
-   // Devuelve verdad si y sólo si (d,m,a) representan una fecha válida.
+   // Devuelve verdad si y sï¿½lo si (d,m,a) representan una fecha vï¿½lida.
    bool esFechaValida(int d, int m, int a) {
      bool valida = 1583 <= a && 1 <= m && m <= 12;
      if (valida) {
