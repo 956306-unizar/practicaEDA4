@@ -16,6 +16,8 @@
 
 entrada.txt
 salida.txt
+tests/test_abel_abb.cpp
+
+!practica4_798618_956269_956306.zip
 
 !.gitignore
-tests/test_abel_abb.cpp
